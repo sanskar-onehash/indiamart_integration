@@ -203,7 +203,7 @@ def sync_india_mart_lead(from_date,to_date):
                     elif phone and phone.startswith("91"):
                         phone = phone.replace("91", "", 1)
                     
-                    lead = frappe.get_doc({
+                    lead_data = {
                         "doctype": "Lead",
                         "lead_name": i["SENDER_NAME"],
                         "email_id": email,
@@ -217,7 +217,12 @@ def sync_india_mart_lead(from_date,to_date):
                         "product_name": i["QUERY_PRODUCT_NAME"],
                         "description": i["QUERY_MESSAGE"],
                         "mcat_name": i["QUERY_MCAT_NAME"]
-                    }).insert(ignore_permissions = True)
+                    }
+
+                    if "SENDER_PINCODE" in i and i["SENDER_PINCODE"]:
+                        lead_data["custom_pincode"] = i["SENDER_PINCODE"]
+
+                    lead = frappe.get_doc(lead_data).insert(ignore_permissions = True)
                     leads_created.append(lead)
                     
             else:
