@@ -190,11 +190,7 @@ def sync_india_mart_lead(from_date,to_date):
                 for i in row['RESPONSE']:
                     india_mart_id = i["UNIQUE_QUERY_ID"]
                     email = i["SENDER_EMAIL"]
-                    # Skip if india_mart_id already exists OR email already exists
-                    if frappe.db.exists("Lead", {"india_mart_id": india_mart_id}) or (email and frappe.db.exists("Lead", {"email_id": email})):
-                        skipped += 1
-                        continue
-                        
+
                     phone = i["SENDER_MOBILE"]
                     if phone and phone.startswith("+91-"):
                         phone = phone.replace("+91-", "", 1)
@@ -202,6 +198,15 @@ def sync_india_mart_lead(from_date,to_date):
                         phone = phone.replace("+91", "", 1)
                     elif phone and phone.startswith("91"):
                         phone = phone.replace("91", "", 1)
+
+                    # Skip if india_mart_id already exists OR email already exists
+                    if (
+                        frappe.db.exists("Lead", {"india_mart_id": india_mart_id})
+                        or (email and frappe.db.exists("Lead", {"email_id": email}))
+                        or (phone and frappe.db.exists("Lead", {"phone": phone}))
+                    ):
+                        skipped += 1
+                        continue
                     
                     lead_data = {
                         "doctype": "Lead",
